@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Bank</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:20px}
+.container{max-width:900px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+button{padding:12px 16px;border:none;border-radius:10px;cursor:pointer;background:#6c4cff;color:white;font-weight:bold}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.hidden{display:none}
+.total{background:linear-gradient(135deg,#ff4fd8,#8c52ff);color:white;text-align:center;border-radius:24px;padding:35px;margin-bottom:15px}
+.total h1{font-size:70px;margin:10px 0}
+.balanceRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:15px}
+.balanceBox{background:white;padding:15px;border-radius:12px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.tx{padding:10px;border-bottom:1px solid #eee;font-size:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="login" class="card">
+<h1>Family Bank</h1>
+<p>Select User</p>
+<button onclick="login('parent')">Parent</button>
+<button onclick="login('jazzlyn')">Jazzlyn</button>
+<button onclick="login('dakyra')">Dakyra</button>
+</div>
+
+<div id="parentView" class="hidden">
+<div class="card"><h2>Parent Dashboard</h2><button onclick="logout()">Logout</button></div>
+<div class="card">
+<select id="childSelect"><option value="jazzlyn">Jazzlyn</option><option value="dakyra">Dakyra</option></select>
+<input id="description" placeholder="Description">
+<input id="amount" type="number" step="0.01" placeholder="Amount">
+<select id="account"><option value="spending">Spending</option><option value="shortTerm">Short-Term Savings</option><option value="longTerm">Long-Term Savings</option></select>
+<button onclick="deposit()">Deposit</button>
+<button onclick="withdraw()">Withdraw</button>
+<button onclick="generateStatement()">Generate Statement</button>
+</div>
+<div class="card" id="parentSummary"></div>
+</div>
+
+<div id="childView" class="hidden">
+<div style="margin-bottom: 10px;"><button onclick="logout()">Logout</button></div>
+<div class="total">
+<div id="childName" style="font-weight:bold; letter-spacing:1px;"></div>
+<div>TOTAL MONEY</div>
+<h1 id="totalBalance">$0.00</h1>
+</div>
+<div class="balanceRow">
+<div class="balanceBox">Spending<br><h2 id="spending"></h2></div>
+<div class="balanceBox">Short-Term<br><h2 id="short"></h2></div>
+<div class="balanceBox">Long-Term<br><h2 id="long"></h2></div>
+</div>
+<div class="card"><h3>Transaction History</h3><div id="history"></div></div>
+</div>
+</div>
+
+<script>
+let currentUser='';
+let data=JSON.parse(localStorage.getItem('familyBank'))||{
+ jazzlyn:{spending:0,shortTerm:0,longTerm:0,transactions:[]},
+ dakyra:{spending:0,shortTerm:0,longTerm:0,transactions:[]},
+ settings:{parentPin:'44248018',jazzlynPin:'1234',dakyraPin:'5678'}
+};
+
+function save(){localStorage.setItem('familyBank',JSON.stringify(data));}
+function logout(){location.reload();}
+function total(c){return data[c].spending+data[c].shortTerm+data[c].longTerm;}
+
+function login(role){
+ let pin=prompt('Enter PIN');
+ let correct=data.settings[role+'Pin'];
+ if(pin!==correct){alert('Incorrect PIN');return;}
+ currentUser=role;
+ document.getElementById('login').classList.add('hidden');
+ if(role==='parent'){
+   document.getElementById('parentView').classList.remove('hidden');
+   updateParent();
+ }else{
+   document.getElementById('childView').classList.remove('hidden');
+   updateChild(role);
+ }
+}
+
+function deposit(){
+ let c=document.getElementById('childSelect').value; 
+ let amtEl=document.getElementById('amount');
+ let descEl=document.getElementById('description');
+ let amt=parseFloat(amtEl.value||0); 
+ if(amt<=0){alert('Enter a valid amount'); return;}
+ 
+ data[c].spending+=amt*.60; 
+ data[c].shortTerm+=amt*.20; 
+ data[c].longTerm+=amt*.20;
+ data[c].transactions.unshift({
+   desc:descEl.value||'Deposit',
+   amount:amt,
+   type:'deposit',
+   date:new Date().toLocaleDateString()
+ });
+ 
+ amtEl.value='';
+ descEl.value='';
+ save(); 
+ updateParent();
+}
+
+function withdraw(){
+ let c=document.getElementById('childSelect').value; 
+ let amtEl=document.getElementById('amount');
+ let descEl=document.getElementById('description');
+ let acc=document.getElementById('account').value; 
+ let amt=parseFloat(amtEl.value||0); 
+ if(amt<=0){alert('Enter a valid amount'); return;}
+ if(data[c][acc]<amt){alert('Insufficient funds');return;}
+ 
+ data[c][acc]-=amt;
+ data[c].transactions.unshift({
+   desc:descEl.value||'Purchase',
+   amount:amt,
+   type:'withdraw',
+   account:acc,
+   date:new Date().toLocaleDateString()
+ });
+ 
+ amtEl.value='';
+ descEl.value='';
+ save(); 
+ updateParent();
+}
+
+function updateParent(){
+ let summaryEl=document.getElementById('parentSummary');
+ summaryEl.innerHTML=`<h3>Jazzlyn Total: $${total('jazzlyn').toFixed(2)}</h3><p>Spending $${data.jazzlyn.spending.toFixed(2)} | Short $${data.jazzlyn.shortTerm.toFixed(2)} | Long $${data.jazzlyn.longTerm.toFixed(2)}</p><hr><h3>Dakyra Total: $${total('dakyra').toFixed(2)}</h3><p>Spending $${data.dakyra.spending.toFixed(2)} | Short $${data.dakyra.shortTerm.toFixed(2)} | Long $${data.dakyra.longTerm.toFixed(2)}</p>`;
+}
+
+function updateChild(c){
+ document.getElementById('childName').textContent=c.toUpperCase()+"'S BANK";
+ document.getElementById('totalBalance').textContent='$'+total(c).toFixed(2);
+ document.getElementById('spending').textContent='$'+data[c].spending.toFixed(2);
+ document.getElementById('short').textContent='$'+data[c].shortTerm.toFixed(2);
+ document.getElementById('long').textContent='$'+data[c].longTerm.toFixed(2);
+ 
+ let historyEl=document.getElementById('history');
+ historyEl.innerHTML='';
+ 
+ data[c].transactions.forEach(t=>{
+   let sign = t.type==='deposit'?'+':'-';
+   historyEl.innerHTML+=`<div class="tx">${t.date} - ${t.desc} (${sign}$${t.amount.toFixed(2)})</div>`;
+ });
+}
+
+
+function generateStatement(){
+
+ let c = document.getElementById('childSelect').value;
+
+ let today = new Date();
+
+ let cutoff = new Date();
+ cutoff.setDate(cutoff.getDate() - 30);
+
+ let statementHTML = `
+ <html>
+ <head>
+ <title>Family Bank Statement</title>
+ <style>
+ body{
+   font-family:Arial,sans-serif;
+   padding:30px;
+   line-height:1.6;
+ }
+ h1{
+   text-align:center;
+ }
+ table{
+   width:100%;
+   border-collapse:collapse;
+   margin-top:20px;
+ }
+ th,td{
+   border:1px solid #000;
+   padding:8px;
+   text-align:left;
+ }
+ th{
+   background:#f0f0f0;
+ }
+ .balances{
+   margin:20px 0;
+ }
+ </style>
+ </head>
+ <body>
+
+ <h1>Family Bank Statement</h1>
+
+ <p><strong>Child:</strong> ${
+   c.charAt(0).toUpperCase() + c.slice(1)
+ }</p>
+
+ <p><strong>Statement Generated:</strong>
+ ${today.toLocaleDateString()}</p>
+
+ <div class="balances">
+ <p><strong>Spending:</strong>
+ $${data[c].spending.toFixed(2)}</p>
+
+ <p><strong>Short-Term Savings:</strong>
+ $${data[c].shortTerm.toFixed(2)}</p>
+
+ <p><strong>Long-Term Savings:</strong>
+ $${data[c].longTerm.toFixed(2)}</p>
+
+ <p><strong>Total Balance:</strong>
+ $${total(c).toFixed(2)}</p>
+ </div>
+
+ <h2>Transactions (Last 30 Days)</h2>
+
+ <table>
+ <tr>
+   <th>Date</th>
+   <th>Description</th>
+   <th>Type</th>
+   <th>Amount</th>
+ </tr>
+ `;
+
+ let foundTransactions = false;
+
+ data[c].transactions.forEach(t => {
+
+   let txDate = new Date(t.date);
+
+   if(txDate >= cutoff){
+
+      foundTransactions = true;
+
+      statementHTML += `
+      <tr>
+         <td>${t.date}</td>
+         <td>${t.desc}</td>
+         <td>${t.type}</td>
+         <td>$${t.amount.toFixed(2)}</td>
+      </tr>
+      `;
+   }
+ });
+
+ if(!foundTransactions){
+
+   statementHTML += `
+   <tr>
+      <td colspan="4">
+         No transactions in the previous 30 days.
+      </td>
+   </tr>
+   `;
+ }
+
+ statementHTML += `
+ </table>
+
+ </body>
+ </html>
+ `;
+
+ let printWindow = window.open('', '_blank');
+
+ printWindow.document.write(statementHTML);
+
+ printWindow.document.close();
+
+ printWindow.focus();
+
+ printWindow.print();
+}
+
+</script>
+</body>
+</html>
