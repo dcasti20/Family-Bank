@@ -1,284 +1,521 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Family Bank</title>
+
 <style>
-body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:20px}
-.container{max-width:900px;margin:auto}
-.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-button{padding:12px 16px;border:none;border-radius:10px;cursor:pointer;background:#6c4cff;color:white;font-weight:bold}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-.hidden{display:none}
-.total{background:linear-gradient(135deg,#ff4fd8,#8c52ff);color:white;text-align:center;border-radius:24px;padding:35px;margin-bottom:15px}
-.total h1{font-size:70px;margin:10px 0}
-.balanceRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:15px}
-.balanceBox{background:white;padding:15px;border-radius:12px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.05)}
-.tx{padding:10px;border-bottom:1px solid #eee;font-size:16px}
+body{font-family:Arial,sans-serif; background:#f4f4f4; margin:0; padding:20px}
+.container{max-width:900px; margin:auto
+}
+
+.card{background:#fff; border-radius:16px; padding:20px; margin-bottom:15px; box-shadow:0 2px 10px rgba(0,0,0,.1)}
+
+button{padding:12px 16px; border:none; border-radius:10px; cursor:pointer; background:#6c4cff;
+color:white; font-weight:bold; margin-right:5px; margin-bottom:5px;}
+
+input, select{width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    box-sizing:border-box
+}
+
+.hidden{
+    display:none
+}
+
+.total{
+    background:linear-gradient(135deg,#ff4fd8,#8c52ff);
+    color:white; text-align:center; border-radius:24px; padding:35px; margin-bottom:15px}
+.total h1{font-size:70px; margin:10px 0}
+
+.balanceRow{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+    margin-bottom:15px
+}
+
+.balanceBox{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 5px rgba(0,0,0,.05)
+}
+
+.tx{
+    padding:10px;
+    border-bottom:1px solid #eee;
+    font-size:16px
+}
+
+#noChildMessage{
+    padding:10px;
+    color:#777;
+    font-style:italic;
+}
 </style>
+
 </head>
 <body>
+
 <div class="container">
-<div id="login" class="card">
-<h1>Family Bank</h1>
-<p>Select User</p>
-<button onclick="login('parent')">Parent</button>
-<button onclick="login('jazzlyn')">Jazzlyn</button>
-<button onclick="login('dakyra')">Dakyra</button>
-</div>
 
-<div id="parentView" class="hidden">
-<div class="card"><h2>Parent Dashboard</h2><button onclick="logout()">Logout</button></div>
-<div class="card">
-<select id="childSelect"><option value="jazzlyn">Jazzlyn</option><option value="dakyra">Dakyra</option></select>
-<input id="description" placeholder="Description">
-<input id="amount" type="number" step="0.01" placeholder="Amount">
-<select id="account"><option value="spending">Spending</option><option value="shortTerm">Short-Term Savings</option><option value="longTerm">Long-Term Savings</option></select>
-<button onclick="deposit()">Deposit</button>
-<button onclick="withdraw()">Withdraw</button>
-<button onclick="generateStatement()">Generate Statement</button>
-</div>
-<div class="card" id="parentSummary"></div>
-</div>
+    <!-- LOGIN -->
 
-<div id="childView" class="hidden">
-<div style="margin-bottom: 10px;"><button onclick="logout()">Logout</button></div>
-<div class="total">
-<div id="childName" style="font-weight:bold; letter-spacing:1px;"></div>
-<div>TOTAL MONEY</div>
-<h1 id="totalBalance">$0.00</h1>
-</div>
-<div class="balanceRow">
-<div class="balanceBox">Spending<br><h2 id="spending"></h2></div>
-<div class="balanceBox">Short-Term<br><h2 id="short"></h2></div>
-<div class="balanceBox">Long-Term<br><h2 id="long"></h2></div>
-</div>
-<div class="card"><h3>Transaction History</h3><div id="history"></div></div>
-</div>
-</div>
+    <div id="login" class="card">
 
-<script>
-let currentUser='';
-let data=JSON.parse(localStorage.getItem('familyBank'))||{
- jazzlyn:{spending:0,shortTerm:0,longTerm:0,transactions:[]},
- dakyra:{spending:0,shortTerm:0,longTerm:0,transactions:[]},
- settings:{parentPin:'44248018',jazzlynPin:'1234',dakyraPin:'5678'}
-};
+        <h1>Family Bank</h1>
 
-function save(){localStorage.setItem('familyBank',JSON.stringify(data));}
-function logout(){location.reload();}
-function total(c){return data[c].spending+data[c].shortTerm+data[c].longTerm;}
+        <p>Select User</p>
 
-function login(role){
- let pin=prompt('Enter PIN');
- let correct=data.settings[role+'Pin'];
- if(pin!==correct){alert('Incorrect PIN');return;}
- currentUser=role;
- document.getElementById('login').classList.add('hidden');
- if(role==='parent'){
-   document.getElementById('parentView').classList.remove('hidden');
-   updateParent();
- }else{
-   document.getElementById('childView').classList.remove('hidden');
-   updateChild(role);
- }
+        <input
+            id="username"
+            placeholder="Username">
+
+        <input
+            id="pin"
+            type="password"
+            placeholder="PIN">
+
+        <button onclick="login()">
+            Sign In
+        </button>
+
+        <button onclick="register()">
+            Create Family
+        </button>
+
+    </div>
+
+    <!-- PARENT VIEW -->
+
+    <div id="parentView" class="hidden">
+
+        <div class="card">
+
+            <h2>Parent Dashboard</h2>
+
+            <button onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <button onclick="addChild()">
+                Add Child
+            </button>
+
+            <button onclick="addAccount()">
+                Add Account
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <select
+                id="childSelect"
+                onchange="updateParent()">
+            </select>
+
+            <div id="noChildMessage">
+                No children added yet.
+            </div>
+
+            <input
+                id="description"
+                placeholder="Description">
+
+            <input
+                id="amount"
+                type="number"
+                step="0.01"
+                placeholder="Amount">
+
+            <select id="account">
+
+                <option value="spending">
+                    Spending
+                </option>
+
+            </select>
+
+            <button onclick="deposit()">
+                Deposit
+            </button>
+
+            <button onclick="withdraw()">
+                Withdraw
+            </button>
+
+            <button onclick="generateStatement()">
+                Generate Statement
+            </button>
+
+        </div>
+
+        <div
+            class="card"
+            id="parentSummary">
+        </div>
+
+        <div class="card">
+
+            <h3>
+                Transaction Management
+            </h3>
+
+            <div id="parentTransactions">
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CHILD VIEW -->
+
+    <div id="childView" class="hidden">
+
+        <div style="margin-bottom:10px;">
+
+            <button onclick="logout()">
+                Logout
+            </button>
+
+        </div>
+
+        <div class="total">
+
+            <div
+                id="childName"
+                style="
+                    font-weight:bold;
+                    letter-spacing:1px;
+                ">
+            </div>
+
+            <div>
+                TOTAL MONEY
+            </div>
+
+            <h1 id="totalBalance">
+                $0.00
+            </h1>
+
+        </div>
+
+        <div class="balanceRow">
+
+            <div class="balanceBox">
+
+                Spending
+                <br>
+
+                <h2 id="spending"></h2>
+
+            </div>
+
+        </div>
+
+        <!-- Dynamic custom accounts go here -->
+
+        <div
+            id="customAccounts"
+            class="balanceRow">
+        </div>
+
+        <div class="card">
+
+<h3>Transaction History</h3><div id="history"></div></div></div></div>
+
+<script type="module">
+
+let currentUser = null;
+let currentFamily = null;
+let dataLoaded = false;
+let data = { families: {} };
+
+function createId(prefix = "id") {
+    return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
-function deposit(){
- let c=document.getElementById('childSelect').value; 
- let amtEl=document.getElementById('amount');
- let descEl=document.getElementById('description');
- let amt=parseFloat(amtEl.value||0); 
- if(amt<=0){alert('Enter a valid amount'); return;}
- 
- data[c].spending+=amt*.60; 
- data[c].shortTerm+=amt*.20; 
- data[c].longTerm+=amt*.20;
- data[c].transactions.unshift({
-   desc:descEl.value||'Deposit',
-   amount:amt,
-   type:'deposit',
-   date:new Date().toLocaleDateString()
- });
- 
- amtEl.value='';
- descEl.value='';
- save(); 
- updateParent();
+function getFamily() {
+    return data.families[currentFamily];
 }
 
-function withdraw(){
- let c=document.getElementById('childSelect').value; 
- let amtEl=document.getElementById('amount');
- let descEl=document.getElementById('description');
- let acc=document.getElementById('account').value; 
- let amt=parseFloat(amtEl.value||0); 
- if(amt<=0){alert('Enter a valid amount'); return;}
- if(data[c][acc]<amt){alert('Insufficient funds');return;}
- 
- data[c][acc]-=amt;
- data[c].transactions.unshift({
-   desc:descEl.value||'Purchase',
-   amount:amt,
-   type:'withdraw',
-   account:acc,
-   date:new Date().toLocaleDateString()
- });
- 
- amtEl.value='';
- descEl.value='';
- save(); 
- updateParent();
+function getChildren() {
+    return getFamily().children;
 }
 
-function updateParent(){
- let summaryEl=document.getElementById('parentSummary');
- summaryEl.innerHTML=`<h3>Jazzlyn Total: $${total('jazzlyn').toFixed(2)}</h3><p>Spending $${data.jazzlyn.spending.toFixed(2)} | Short $${data.jazzlyn.shortTerm.toFixed(2)} | Long $${data.jazzlyn.longTerm.toFixed(2)}</p><hr><h3>Dakyra Total: $${total('dakyra').toFixed(2)}</h3><p>Spending $${data.dakyra.spending.toFixed(2)} | Short $${data.dakyra.shortTerm.toFixed(2)} | Long $${data.dakyra.longTerm.toFixed(2)}</p>`;
+function getChild(childId) {
+    return getChildren()[childId];
 }
 
-function updateChild(c){
- document.getElementById('childName').textContent=c.toUpperCase()+"'S BANK";
- document.getElementById('totalBalance').textContent='$'+total(c).toFixed(2);
- document.getElementById('spending').textContent='$'+data[c].spending.toFixed(2);
- document.getElementById('short').textContent='$'+data[c].shortTerm.toFixed(2);
- document.getElementById('long').textContent='$'+data[c].longTerm.toFixed(2);
- 
- let historyEl=document.getElementById('history');
- historyEl.innerHTML='';
- 
- data[c].transactions.forEach(t=>{
-   let sign = t.type==='deposit'?'+':'-';
-   historyEl.innerHTML+=`<div class="tx">${t.date} - ${t.desc} (${sign}$${t.amount.toFixed(2)})</div>`;
- });
+function loadData() {
+    const saved = localStorage.getItem("familyBank");
+
+    if (saved) {
+        data = JSON.parse(saved);
+    }
+
+    dataLoaded = true;
+}
+
+async function save() {
+    localStorage.setItem("familyBank", JSON.stringify(data));
+}
+
+loadData();
+
+
+const saved = localStorage.getItem("familyBank");
+if (saved) {data = JSON.parse(saved);} dataLoaded = true;}
+loadData();
+
+async function register() {const username = prompt("Create Parent Username");
+if (!username) return; const pin = prompt("Create Parent PIN");
+  if (!pin) return; const familyId = createId("family"); 
+data.families[familyId] = {parent: {username: username.trim(), pin}, children: {}};
+  await save(); alert("Family created successfully.");}
+
+function login() {if (!dataLoaded) {alert("Data loading..."); return;}
+const username =document.getElementById("username").value.trim().toLowerCase();
+const pin = document.getElementById("pin").value;
+  let found = false; 
+for (const [familyId, family] of Object.entries(data.families)) {
+    if (family.parent.username.toLowerCase() === username && family.parent.pin === pin) {
+	currentFamily = familyId; currentUser = {role: "parent"}; showParent();found = true; break;}
+for (const [childId, child] of Object.entries(family.children)) {
+      if (child.username.toLowerCase() === username && child.pin === pin) {
+        currentFamily = familyId; currentUser = {role: "child", childId}; showChild(childId); found = true; break;}}
+if (found) break;} if (!found) {alert("Invalid username or PIN");}}
+
+function logout() {location.reload();}
+
+/******************************************************************
+ CHILD MANAGEMENT
+******************************************************************/
+
+
+async function addChild() {
+    if (!currentFamily) return;
+
+    const username = prompt("Child Username");
+    if (!username) return;
+
+    const pin = prompt("Child PIN");
+    if (!pin) return;
+
+    // Make sure username is unique
+    for (const family of Object.values(data.families)) {
+        if (family.parent.username.toLowerCase() === username.toLowerCase()) {
+            alert("Username already taken");
+            return;
+        }
+
+        for (const child of Object.values(family.children)) {
+            if (child.username.toLowerCase() === username.toLowerCase()) {
+                alert("Username already taken");
+                return;
+            }
+        }
+    }
+
+    const childId = createId("child");
+
+    getFamily().children[childId] = {
+        username,
+        pin,
+        spending: 0,
+        customAccounts: {},
+        transactions: []
+    };
+
+    await save();
+
+    populateChildren();
+    updateParent();
+
+    alert("Child added successfully");
+}
+
+function populateChildren() {
+    const select = document.getElementById("childSelect");
+
+    select.innerHTML = "";
+
+    const children = getChildren();
+
+    if (!children || Object.keys(children).length === 0) {
+        select.innerHTML =
+            '<option value="">No children added yet</option>';
+        return;
+    }
+
+    Object.entries(children).forEach(([childId, child]) => {
+        const option = document.createElement("option");
+
+        option.value = childId;
+        option.textContent = child.username;
+
+        select.appendChild(option);
+    });
 }
 
 
-function generateStatement(){
+/******************************************************************
+ VIEWS
+******************************************************************/
 
- let c = document.getElementById('childSelect').value;
+function showParent() {document.getElementById("login").classList.add("hidden");document.getElementById("parentView").classList.remove("hidden"); populateChildren(); updateParent();}
+function showChild(childId) {document.getElementById("login").classList.add("hidden");document.getElementById("childView").classList.remove("hidden"); updateChild(childId);}
 
- let today = new Date();
+/******************************************************************
+ TRANSACTIONS
+******************************************************************/
 
- let cutoff = new Date();
- cutoff.setDate(cutoff.getDate() - 30);
 
- let statementHTML = `
- <html>
- <head>
- <title>Family Bank Statement</title>
- <style>
- body{
-   font-family:Arial,sans-serif;
-   padding:30px;
-   line-height:1.6;
- }
- h1{
-   text-align:center;
- }
- table{
-   width:100%;
-   border-collapse:collapse;
-   margin-top:20px;
- }
- th,td{
-   border:1px solid #000;
-   padding:8px;
-   text-align:left;
- }
- th{
-   background:#f0f0f0;
- }
- .balances{
-   margin:20px 0;
- }
- </style>
- </head>
- <body>
+async function deposit() {
+const childId = document.getElementById("childSelect").value;
+const child = getChild(childId);
+const amount = parseFloat(document.getElementById("amount").value);
+  if (isNaN(amount) || amount <= 0) {alert("Invalid amount"); return;}
+  let totalPercent = 0;
+  if (child.customAccounts) {Object.values(child.customAccounts).forEach(account => {
+      totalPercent += account.autoPercent || 0;});}
+  if (totalPercent > 100) {alert("Total automatic allocation exceeds 100%"); return;}
+  let allocated = 0;
+  if (child.customAccounts) {
+    Object.values(child.customAccounts).forEach(account => {
+      const amountForAccount = amount * (account.autoPercent / 100);
+      account.balance += amountForAccount; allocated += amountForAccount;});}
+  child.spending += amount - allocated; child.transactions.unshift({id: createId("tx"), type: "deposit", amount, allocated,
+    desc: document.getElementById("description").value || "Deposit", date: new Date().toISOString()});
+  await save(); updateParent();}
 
- <h1>Family Bank Statement</h1>
+async function withdraw() {
+ const childId = document.getElementById("childSelect").value;
+  const accountId = document.getElementById("account").value;
+  const child = getChild(childId); 
+const amount = parseFloat(document.getElementById("amount").value);
+  if (isNaN(amount) || amount <= 0) {alert("Invalid Amount");return;}
+  let available;  if (accountId === "spending") {available = child.spending;
+    if (available < amount) {alert("Insufficient Funds"); return;}
+    child.spending -= amount;} else {const account = child.customAccounts[accountId];
+    if (account.balance < amount) {alert("Insufficient Funds");return;}
+    account.balance -= amount;}
+  child.transactions.unshift({id: createId("tx"), type: "withdraw", account: accountId, amount,
+    desc: document.getElementById("description").value || "Withdrawal", date: new Date().toISOString()});
+  await save(); updateParent();}
 
- <p><strong>Child:</strong> ${
-   c.charAt(0).toUpperCase() + c.slice(1)
- }</p>
 
- <p><strong>Statement Generated:</strong>
- ${today.toLocaleDateString()}</p>
+async function deleteTransaction(childId, transactionId) {if (
+    !confirm("Delete this transaction?")) {return;}
+  const child = getChild(childId);
+  child.transactions = child.transactions.filter(tx => tx.id !== transactionId);
+  await save(); updateParent();}
 
- <div class="balances">
- <p><strong>Spending:</strong>
- $${data[c].spending.toFixed(2)}</p>
+async function editTransaction(childId, transactionId) {
+  const child = getChild(childId);
+  const tx = child.transactions.find(t => t.id === transactionId);
+  if (!tx) return; const newDesc = prompt("Description", tx.desc);
+  if (newDesc === null) {return;}
+  const newAmount = parseFloat(prompt("Amount", tx.amount));
+  if (isNaN(newAmount) || newAmount <= 0) {return;}
+  tx.desc = newDesc; tx.amount = newAmount; await save(); updateParent();}
 
- <p><strong>Short-Term Savings:</strong>
- $${data[c].shortTerm.toFixed(2)}</p>
+function updateParent() {
+const select = document.getElementById("childSelect");
+if (!select || !select.value) {document.getElementById("parentSummary").innerHTML = "";
+document.getElementById("parentTransactions").innerHTML = ""; return;}
+let summaryHTML = ""; Object.entries(getChildren()).forEach(([id, child]) => {
+const customTotal = Object.values(child.customAccounts || {}).reduce((sum, account) => sum + account.balance, 0);
+const totalBalance = child.spending + customTotal; let accountsHTML = "";
+Object.values(child.customAccounts || {}).forEach(account => {
+accountsHTML += `<p> ${account.name}: $${account.balance.toFixed(2)}</p>`;});
+summaryHTML += `<div style="padding:10px; margin-bottom:10px; border-bottom:1px solid #ddd;">
+<h3>${child.username}</h3><p><strong>Total:</strong> $${totalBalance.toFixed(2)}</p>
+<p><strong>Spending:</strong> $${child.spending.toFixed(2)}</p>
+${accountsHTML}</div>`;}); document.getElementById("parentSummary").innerHTML = summaryHTML;
+const childId = select.value; const child = getChild(childId);
+let txHTML = ""; child.transactions.forEach(tx => {txHTML += `<div class="tx">
+${new Date(tx.date).toLocaleDateString()}
+- ${tx.desc}($${tx.amount.toFixed(2)})
+<button onclick="editTransaction('${childId}','${tx.id}')">Edit</button>
+<button onclick="deleteTransaction('${childId}','${tx.id}')">Delete</button></div>`;});
+document.getElementById("parentTransactions").innerHTML = txHTML;}
 
- <p><strong>Long-Term Savings:</strong>
- $${data[c].longTerm.toFixed(2)}</p>
+function generateStatement() {
+const childId = document.getElementById("childSelect").value;
+const child = getChild(childId); const today = new Date();
+const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+let html = `<html><head><title>Family Bank Statement</title><style>
+body {font-family: Arial; padding: 30px;}
+table {width: 100%; border-collapse: collapse;}
+td, th {border: 1px solid #000; padding: 8px;}</style></head>
+<body><h1>Family Bank Statement</h1><p><strong>Child:</strong> ${child.username}</p>
+<p><strong>Generated:</strong>${today.toLocaleDateString()}</p>
+<h3>Account Summary</h3><p>Spending: $${child.spending.toFixed(2)}</p>
+${customAccountsHTML}<p><strong>Total:</strong>$${totalBalance.toFixed(2)}</p>
+<h3>Transactions</h3><table><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr>`;;
+let found = false; child.transactions.forEach(tx => {const txDate = new Date(tx.date);
+if (txDate >= cutoff) {found = true;  html += `<tr><td>${txDate.toLocaleDateString()}</td><td>${tx.desc}</td>
+<td>${tx.type}</td><td>$${tx.amount.toFixed(2)}</td></tr>`;}}
+  if (!found) {html += `<tr><td colspan="4">No transactions in the previous 30 days</td>
+</tr>`;}html += `</table></body></html>`;  const w = window.open("", "_blank"); w.document.write(html);
+  w.document.close(); w.focus(); w.print();}
 
- <p><strong>Total Balance:</strong>
- $${total(c).toFixed(2)}</p>
- </div>
 
- <h2>Transactions (Last 30 Days)</h2>
+async function addAccount() {
+ const childId = document.getElementById("childSelect").value;
+if (!childId) {alert("Select a child"); return;}
+const child = getChild(childId); 
+const name = prompt("Account Name");
+if (!name) return; const autoPercent = parseFloat(prompt("Auto Deposit Percentage", "0"));
+if (isNaN(autoPercent) || autoPercent < 0 || autoPercent > 100) {
+    alert("Percentage must be between 0 and 100"); return;}
+if (!child.customAccounts) {child.customAccounts = {};}
+const accountId = createId("acct"); 
+child.customAccounts[accountId] = { name, balance: 0, autoPercent};
+  await save(); updateParent();}
 
- <table>
- <tr>
-   <th>Date</th>
-   <th>Description</th>
-   <th>Type</th>
-   <th>Amount</th>
- </tr>
- `;
+window.login = login;
+window.logout = logout;
 
- let foundTransactions = false;
+window.register =
+  register;
 
- data[c].transactions.forEach(t => {
+window.addChild =
+  addChild;
 
-   let txDate = new Date(t.date);
+window.deposit =
+  deposit;
 
-   if(txDate >= cutoff){
+window.withdraw =
+  withdraw;
 
-      foundTransactions = true;
+window.updateParent =
+  updateParent;
 
-      statementHTML += `
-      <tr>
-         <td>${t.date}</td>
-         <td>${t.desc}</td>
-         <td>${t.type}</td>
-         <td>$${t.amount.toFixed(2)}</td>
-      </tr>
-      `;
-   }
- });
+window.editTransaction =
+  editTransaction;
 
- if(!foundTransactions){
+window.deleteTransaction =
+  deleteTransaction;
 
-   statementHTML += `
-   <tr>
-      <td colspan="4">
-         No transactions in the previous 30 days.
-      </td>
-   </tr>
-   `;
- }
+window.generateStatement =
+  generateStatement;
 
- statementHTML += `
- </table>
+window.register = register;
 
- </body>
- </html>
- `;
-
- let printWindow = window.open('', '_blank');
-
- printWindow.document.write(statementHTML);
-
- printWindow.document.close();
-
- printWindow.focus();
-
- printWindow.print();
-}
 
 </script>
 </body>
